@@ -59,24 +59,31 @@ hr { margin: 3rem 0 0; border: 0; border-top: 1px solid #d8d8d2; }
 
 <p class="note">Ako se hrvatski i engleski tekst razlikuju, mjerodavan je engleski tekst.</p>
 
-<p class="meta">Odnosi se na Android aplikaciju ManuSafe, verzija 1.0 (zatvoreno testiranje). Datum: 24. listopada 2026.</p>
+<p class="meta">Odnosi se na Android aplikaciju ManuSafe, verzija 2.0. Datum: 22. studenoga 2026.</p>
 
 <h2>Ukratko</h2>
 
-<p>Sve što unesete u aplikaciju ostaje na vašem telefonu. Aplikacija nema korisnički račun, nema poslužitelj, nema dopuštenje za internet, nema analitiku, nema oglase i nema izvješća o rušenjima. Nitko, ni autor aplikacije, ne prima vaše podatke.</p>
+<p>Sve što unesete u aplikaciju ostaje na vašem telefonu. Aplikacija nema korisnički račun, nema poslužitelj, nema dopuštenje za internet, nema analitiku, nema oglase i nema izvješća o rušenjima. Autor aplikacije ne prima ništa, osim ako to sami pošaljete: e-poruku iz aplikacije (izvješće o poveznici koja ne radi) ili izvješće za beta-testiranje koje zalijepite u obrazac za testere (oboje u točki (d) dolje). ManuSafe Plus kupuje se preko Google Playa; aplikacija zna samo je li Plus aktivan.</p>
 
 <h2>Što aplikacija sprema, samo na vašem telefonu</h2>
 
 <ul>
 <li>vaše predmete;</li>
-<li>kupnje: trgovinu, datum, cijenu i identifikatore fiskaliziranog računa (JIR i ZKI);</li>
-<li>fotografije i PDF datoteke računa, jamstvenih listova i uputa koje skenirate ili uvezete;</li>
-<li>tekst koji aplikacija u njima prepozna;</li>
+<li>kupnje: trgovinu, datum, cijenu, identifikatore fiskaliziranog računa (JIR i ZKI), OIB i e-adresu trgovca, stavke računa (što je kupljeno, količinu i cijene) te način plaćanja;</li>
+<li>vozila: registarsku oznaku, VIN, prvu registraciju, datume registracije, inspekcije i slične rokove te intervale servisa;</li>
+<li>servise: serviser, trošak i stanje kilometara;</li>
+<li>osobe i kućanstva koje imenujete te prostorije i mjesta koja imenujete;</li>
+<li>stranice uputa koje označite kao omiljene te naziv, vrstu i datume dokumenta;</li>
+<li>fotografije i PDF datoteke svakog dokumenta koji skenirate ili uvezete (računi, fakture, jamstveni listovi, upute, servisni papiri, potvrde o plaćanju karticom, koje prikazuju maskirani broj kartice, fotografije predmeta i drugo);</li>
+<li>internetske poveznice uputa koje priložite;</li>
+<li>bilješke, serijske brojeve, šifre proizvoda i drugi tekst koji upišete uz predmet, servis, rok vozila ili jamstvo;</li>
+<li>za izvješće za beta-testiranje: brojeve i vremena te marku, model i adresu uputa koje ste priložili i poveznica koje ste prijavili kao neispravne, te marku i model uputa koje aplikacija nije pronašla;</li>
+<li>tekst koji aplikacija prepozna u vašim dokumentima;</li>
 <li>datume jamstva i garancije te podsjetnike izvedene iz njih;</li>
-<li>vaše postavke.</li>
+<li>vaše postavke, među njima je li Plus aktivan.</li>
 </ul>
 
-<p>Sve to stoji u privatnom prostoru aplikacije, koji druge aplikacije ne mogu čitati. Brisanje predmeta briše ono što pripada samo njemu (dokument koji je priložen i drugom predmetu ostaje uz taj predmet). Deinstalacija aplikacije briše sve na telefonu; datoteke sigurnosnih kopija koje ste sami izvezli i ono što je Androidova sigurnosna kopija već kopirala (točka (c) dolje) ostaju gdje jesu.</p>
+<p>Identifikatore koje aplikacija prikazuje na dokumentu (IBAN, OIB, VIN, telefonski broj, adresa e-pošte) čita iz prepoznatog teksta kad ih prikaže; osim OIB-a i e-adrese trgovca uz kupnju i VIN-a vozila, koji se spremaju kako je gore navedeno, ne sprema ih zasebno. Sve to stoji u privatnom prostoru aplikacije, koji druge aplikacije ne mogu čitati. Brisanjem predmeta brišu se predmet i njegovi vlastiti zapisi; njegovi dokumenti ostaju na telefonu kao opći dokumenti, pod nazivom predmeta, dok ih ne izbrišete. Nakon predaje vozila aplikacija nudi brisanje vozila zajedno s dokumentima koje drži samo ono. Deinstalacija aplikacije briše sve na telefonu; datoteke sigurnosnih kopija koje ste sami izvezli i ono što je Androidova sigurnosna kopija već kopirala (točka (c) dolje) ostaju gdje jesu.</p>
 
 <h2>Što odlazi s telefona</h2>
 
@@ -84,10 +91,14 @@ hr { margin: 3rem 0 0; border: 0; border-top: 1px solid #d8d8d2; }
 
 <ul>
 <li>(a) Google Play usluge preuzmu dva svoja modula za skeniranje, svaki jednom: modul za skeniranje kodova, koji aplikacija zatraži kad se instalira s Google Playa (ili ga Play usluge preuzmu pri prvom skeniranju koda), i modul za skeniranje dokumenata, pri prvom pokretanju. Ta preuzimanja idu između vašeg telefona i Googlea, pod Googleovim uvjetima; aplikacija u njima ne šalje nijedan vaš podatak.</li>
-<li>(b) Poveznice na upute, pretrage weba i stranica s uputama ManuSafe otvaraju se u vašem pregledniku. Proizvođač, model koji ste upisali ili skenirali i vaša IP adresa odlaze toj web-stranici, tražilici ili stranici, kao i kod svake druge web-stranice koju otvorite. Aplikacija ne upravlja time što oni s tim rade. Video upute iz aplikacije otvaraju se na isti način, na stranici ManuSafe koja vodi na YouTube.</li>
-<li>(c) Androidova vlastita sigurnosna kopija (Auto Backup), ako ste je uključili u postavkama telefona, kopira bazu podataka i postavke aplikacije na vaš Google račun. Ta kopija uključuje tekst koji je aplikacija prepoznala u svakom vašem dokumentu koji ima datoteku - kod računa čim ih skenirate, kod ostalih malo kasnije, u pozadini. Ne uključuje same datoteke računa, jamstvenih listova i uputa, ni njihove sličice, ni uvoze u tijeku: oni su izuzeti. Auto Backupom upravljate u postavkama Androida, ne u aplikaciji.</li>
-<li>(d) Ono što sami pošaljete: sigurnosna kopija koju izvezete odlazi na mjesto koje odaberete (i može biti zaštićena lozinkom koju znate samo vi); možete i jednom postaviti raspored, nakon čega pozadinski posao aplikacije zapisuje arhivu u mapu koju ste odabrali, a aplikacija tu mapu inače ne čita; lozinka zakazane kopije čuva se na ovom telefonu, zaključana spremištem ključeva, i nigdje drugdje; a dokument koji otvorite ili podijelite odlazi aplikaciji koju odaberete. Reklamacija koju pošaljete odlazi kao jedna e-poruka, s dokumentima koje ste označili, aplikaciji za e-poštu koju odaberete; aplikacija sama ništa ne šalje i ne zna je li poruka poslana. Izvješće za beta-testiranje koje kopirate iz Postavki sadrži brojeve i vremena; marku, model i adresu stranice bez dijela nakon upitnika za svake upute koje ste sami priložili; proizvođače i modele za koje aplikacija nije pronašla upute; i poveznice za koje ste javili da ne rade, svaku s proizvođačem i modelom; odlazi onamo gdje ga zalijepite. Aplikacija ne šalje ništa sama od sebe.</li>
+<li>(b) Poveznice na upute, pretrage weba i stranica s uputama ManuSafe otvaraju se u vašem pregledniku. Proizvođač, model koji ste upisali ili skenirali i vaša IP adresa odlaze toj web-stranici, tražilici ili stranici, kao i kod svake druge web-stranice koju otvorite. Aplikacija ne upravlja time što oni s tim rade. Na vaš se dodir u pregledniku otvaraju i ove stranice: stranice podrške i pretrage proizvođača (model koji ste upisali ili skenirali dio je adrese), proizvođačeva stranica za pronalazak uputa (samo njezina adresa; aplikacija prije toga kopira model u međuspremnik da ga ondje zalijepite), stranica s uputama ManuSafe (proizvođač, model i jezik aplikacije dio su adrese), ManuSafe stranice s video uputama (samo adresa upute, bez podataka o predmetu), stranica s uvjetima ManuSafe Plusa i ova politika (bez ikakvih podataka) te Google Playova stranica pretplate (adresa navodi proizvod i aplikaciju, ništa vaše). Ništa se ne preuzima bez vašeg dodira. Isto vrijedi za stranice proizvođača za registraciju jamstva (neke su na stranicama trgovca ili akcije), koje se otvaraju u pregledniku samo kad dodirnete redak registracije na stranici predmeta: tada stranici odlaze samo adresa stranice i vaša IP adresa, bez podataka o predmetu.</li>
+<li>(c) Androidova vlastita sigurnosna kopija (Auto Backup), ako ste je uključili u postavkama telefona, kopira bazu podataka i postavke aplikacije (među njima je li Plus aktivan) na vaš Google račun. Ta kopija uključuje tekst koji je aplikacija prepoznala u svakom vašem dokumentu koji ima datoteku - kod računa čim ih skenirate, kod ostalih malo kasnije, u pozadini. Ne uključuje same datoteke računa, jamstvenih listova i uputa, ni njihove sličice, ni uvoze u tijeku, ni druge radne datoteke aplikacije, na primjer one vraćanja i zakazane sigurnosne kopije: oni su izuzeti. Auto Backupom upravljate u postavkama Androida, ne u aplikaciji.</li>
+<li>(d) Ono što sami pošaljete: sigurnosna kopija koju izvezete odlazi na mjesto koje odaberete (i može biti zaštićena lozinkom koju znate samo vi); možete i jednom postaviti raspored, nakon čega pozadinski posao aplikacije zapisuje arhivu u mapu koju ste odabrali; osim toga aplikacija samo popisuje datoteke te mape da bi prikazala i vodila vlastite arhive, briše svoje starije arhive preko broja koji ste odlučili zadržati i čita arhivu iz nje samo kad vraćate podatke; lozinka zakazane kopije čuva se na ovom telefonu, zaključana spremištem ključeva, i nigdje drugdje; a dokument koji otvorite ili podijelite odlazi aplikaciji koju odaberete, kao i poveznica na upute koju podijelite kao tekst. Datoteka za predaju vozila kupcu sadrži vozilo s registarskom oznakom i VIN-om, njegove datume osim osiguranja, servise i njihove troškove samo ako ih označite te dokumente koje označite i koji pripadaju samo tom vozilu; ne sadrži vlasnika, mjesto, vlastite bilješke predmeta, kupnje ni osobe; servisi koje označite putuju s naslovima i bilješkama, a datumi vozila s bilješkama; vozilo putuje sa serijskim brojem i šifrom proizvoda ako ih ima, s podatkom kako ste do njega došli te s datumom prve kupnje i datumom stjecanja ako ste ih upisali, a dokumenti koje označite s tekstom koji je aplikacija u njima prepoznala. Uvijek je šifrirana lozinkom koju sami postavite i koju aplikacija ne čuva, a odlazi aplikaciji koju odaberete. Tekst koji kopirate u aplikaciji (identifikator, model, označeni tekst) odlazi u međuspremnik telefona, odakle ga čita aplikacija u koju ga zalijepite. Kad na telefonskom broju ili adresi e-pošte koje je aplikacija pronašla u dokumentu dodirnete Nazovi ili Napiši e-mail, samo taj broj odlazi aplikaciji za telefon, odnosno samo ta adresa aplikaciji za e-poštu koju odaberete; aplikacija sama ne upućuje poziv i ne šalje poruku. Reklamacija koju pošaljete odlazi kao jedna e-poruka, s dokumentima koje ste označili, aplikaciji za e-poštu koju odaberete; aplikacija sama ništa ne šalje i ne zna je li poruka poslana. Ta e-poruka sadrži naziv predmeta, proizvođača, model, serijski broj, datum kupnje, ukupni iznos, JIR računa, dan kada ste uočili nedostatak, vaš opis nedostatka, jamstvene rokove i tko daje pojedino jamstvo, nazive priloženih dokumenata i same dokumente koje ste označili. Izvješće o poveznici koja ne radi jest e-poruka u vašoj aplikaciji za e-poštu, na adresu manusafe.app@gmail.com, s proizvođačem, modelom i poveznicom; šalje se samo ako je sami pošaljete, a autor aplikacije tada vidi tu poruku i adresu s koje ste je poslali te ih koristi samo za ispravak poveznice. Izvješće za beta-testiranje koje kopirate iz Postavki sadrži brojeve i vremena; verziju aplikacije, verziju Androida, jezik i broj dana od instalacije; marku, model i adresu stranice bez dijela nakon upitnika za svake upute koje ste sami priložili; proizvođače i modele za koje aplikacija nije pronašla upute; i poveznice za koje ste javili da ne rade, svaku s proizvođačem i modelom; odlazi onamo gdje ga zalijepite. Aplikacija ne šalje ništa sama od sebe.</li>
 </ul>
+
+<h2>ManuSafe Plus</h2>
+
+<p>Kupnja i plaćanje obavljaju se u Google Playu, pod Googleovim uvjetima i politikom privatnosti; aplikacija nikad ne vidi karticu, ime ni e-adresu. Aplikacija Google Playu predaje proizvod koji prodaje i potvrđuje kupnju oznakom koju joj Google Play daje; ne postavlja nikakav identifikator računa ni profila. Na telefonu, u postavkama, čuva samo je li Plus aktivan. Trgovac je I4M, obrt, vl. Matej Matković; uvjeti: <a href="https://matkomx.github.io/Household_Vault/terms/">https://matkomx.github.io/Household_Vault/terms/</a>.</p>
 
 <h2>Google Play usluge i ML Kit</h2>
 
@@ -95,19 +106,21 @@ hr { margin: 3rem 0 0; border: 0; border-top: 1px solid #d8d8d2; }
 
 <h2>Dopuštenja</h2>
 
-<p>Obavijesti (za podsjetnike koje postavite); biometrija, za neobavezno zaključavanje aplikacije (aplikacija nikad ne vidi vaš otisak prsta ni vaše lice, nego samo je li vas telefon potvrdio); i dva tehnička dopuštenja koja Androidov WorkManager treba da bi svakodnevno provjeravao podsjetnike i ponovno ih zakazao nakon ponovnog pokretanja telefona. Nema dopuštenja za kameru, pohranu, lokaciju, kontakte ni internet. Skener dokumenata i skeniranje QR koda na proizvodu koriste kameru kroz vlastite zaslone i vlastito dopuštenje Google Play usluga.</p>
+<p>Obavijesti (za podsjetnike koje postavite); biometrija, za neobavezno zaključavanje aplikacije (aplikacija nikad ne vidi vaš otisak prsta ni vaše lice, nego samo je li vas telefon potvrdio); dva tehnička dopuštenja koja Androidov WorkManager treba da bi pokretao pozadinske poslove aplikacije (svakodnevnu provjeru podsjetnika, zakazanu sigurnosnu kopiju, čitanje teksta novih dokumenata) i ponovno ih zakazao nakon ponovnog pokretanja telefona; i Google Playovo dopuštenje za naplatu (com.android.vending.BILLING), koje omogućuje aplikaciji Play Store na telefonu da obavi kupnju. Nema dopuštenja za kameru, pohranu, lokaciju, kontakte ni internet. Skener dokumenata i skeniranje QR koda na proizvodu koriste kameru kroz vlastite zaslone i vlastito dopuštenje Google Play usluga.</p>
 
 <h2>Identifikatori uređaja</h2>
 
-<p>Jedini identifikator koji aplikacija čita jest naziv modela telefona, koji se upisuje u vašu sigurnosnu kopiju da bi vraćanje moglo pokazati odakle je došla. Nema reklamnog identifikatora, nema serijskog broja, nema Android ID-a.</p>
+<p>Jedini identifikator koji aplikacija čita jest naziv modela telefona, koji se upisuje u vašu sigurnosnu kopiju da bi vraćanje moglo pokazati odakle je došla. Izvješće za beta-testiranje koje kopirate sadrži i verziju Androida te broj dana od instalacije aplikacije. Nema reklamnog identifikatora, nema serijskog broja, nema Android ID-a.</p>
 
 <h2>Izmjene</h2>
 
-<p>Buduća verzija koja doda bilo koju mrežnu značajku (na primjer kupnje preko Google Playa ili uslugu za pretraživanje uputa) ažurira ovu politiku prije nego što ta verzija izađe i navodi što se promijenilo.</p>
+<p>Verzija 2.0 (22. studenoga 2026.): ManuSafe Plus preko Google Playa, vozila i datoteka za predaju vozila, e-poruka o poveznici koja ne radi, video upute, stranice za registraciju jamstva te prelazak na Nazovi i Napiši e-mail.</p>
+
+<p>Buduća verzija koja doda bilo koju mrežnu značajku (na primjer uslugu za pretraživanje uputa) ažurira ovu politiku prije nego što ta verzija izađe i navodi što se promijenilo.</p>
 
 <h2>Kontakt</h2>
 
-<p>Za pitanja o ovoj politici, o unosu na Google Playu i o obrascu za testere: Matej Matković, <a href="mailto:manusafe.app@gmail.com">manusafe.app@gmail.com</a>.</p>
+<p>Za pitanja o ovoj politici, o unosu na Google Playu i o obrascu za testere: Matej Matković (I4M, obrt), <a href="mailto:manusafe.app@gmail.com">manusafe.app@gmail.com</a>.</p>
 
 </section>
 
@@ -117,24 +130,31 @@ hr { margin: 3rem 0 0; border: 0; border-top: 1px solid #d8d8d2; }
 
 <h2>ManuSafe privacy policy</h2>
 
-<p class="meta">Applies to the Android app ManuSafe, version 1.0 (closed test). Dated 2026-10-24.</p>
+<p class="meta">Applies to the Android app ManuSafe, version 2.0. Dated 2026-11-22.</p>
 
 <h2>The short version</h2>
 
-<p>Everything you put into the app stays on your phone. The app has no account, no server, no internet permission, no analytics, no advertising and no crash reporting. No one, the app's developer included, receives any of your data.</p>
+<p>Everything you put into the app stays on your phone. The app has no account, no server, no internet permission, no analytics, no advertising and no crash reporting. The app's developer receives nothing, unless you yourself send it: an e-mail from the app (the broken-link report), or the beta report you paste into the testers' form (both in point (d) below). ManuSafe Plus is bought through Google Play; the app only learns whether Plus is active.</p>
 
 <h2>What the app stores, on your phone only</h2>
 
 <ul>
 <li>your items;</li>
-<li>purchases: the shop, the date, the price and the fiscal receipt's identifiers (JIR and ZKI);</li>
-<li>the photos and PDFs of receipts, warranty cards and manuals you scan or import;</li>
-<li>the text the app recognises in them;</li>
+<li>purchases: the shop, the date, the price, the fiscal receipt's identifiers (JIR and ZKI), the shop's OIB and e-mail address, the receipt's lines (what was bought, the quantity and the prices) and the payment method;</li>
+<li>vehicles: the plate, the VIN, the first registration, the dates of registration, inspection and the like, and the service intervals;</li>
+<li>service events: the provider, the cost and the odometer reading;</li>
+<li>the people and households you name, and the rooms and places you name;</li>
+<li>the manual pages you mark as favourite, and a document's name, kind and dates;</li>
+<li>the photos and PDFs of every document you scan or import (receipts, invoices, warranty cards, manuals, service papers, payment slips, which show a masked card number, item photos and others);</li>
+<li>the web links of manuals you attach;</li>
+<li>the notes, serial numbers, product codes and other text you type on an item, a service event, a vehicle date or a guarantee;</li>
+<li>for the beta report: counts and timings, and the brand, model and address of the manuals you attached and of the links you reported as not working, and the brand and model of those the app found no manual for;</li>
+<li>the text the app recognises in your documents;</li>
 <li>the warranty and guarantee dates and reminders derived from them;</li>
-<li>your settings.</li>
+<li>your settings, among them whether Plus is active.</li>
 </ul>
 
-<p>All of it lives in the app's private storage, which other apps cannot read. Deleting an item deletes what belongs to it alone (a document also attached to another item stays with that item). Uninstalling the app deletes everything on the phone; the backup files you exported yourself, and whatever Android's own backup already copied (point (c) below), stay where they are.</p>
+<p>Identifiers the app shows on a document (an IBAN, an OIB, a VIN, a phone number, an e-mail address) are read from the recognised text when shown; apart from the shop's OIB and e-mail address on a purchase and a vehicle's VIN, which are kept as listed above, they are not stored separately. All of it lives in the app's private storage, which other apps cannot read. Deleting an item deletes the item and its own records; its documents stay on the phone as general documents, under the item's name, until you delete them. After a car's hand-over the app offers to delete the car together with the documents only it holds. Uninstalling the app deletes everything on the phone; the backup files you exported yourself, and whatever Android's own backup already copied (point (c) below), stay where they are.</p>
 
 <h2>What leaves the phone</h2>
 
@@ -142,10 +162,14 @@ hr { margin: 3rem 0 0; border: 0; border-top: 1px solid #d8d8d2; }
 
 <ul>
 <li>(a) Google Play services downloads two scanner modules of its own, once each: the code-scanner module, which the app requests when it is installed from Google Play (or Play services fetches it at the first code scan), and the document-scanner module, on first start. Those downloads are between your phone and Google, under Google's terms; the app sends none of your data in them.</li>
-<li>(b) Manual links, web searches and the ManuSafe manuals page open in your browser. The manufacturer, the model you typed or scanned, and your IP address go to that website, search engine or page, as with any web page you open. The app does not control what they do with it. The app's video guides open the same way, on a ManuSafe page that leads to YouTube.</li>
-<li>(c) Android's own backup (Auto Backup), if you have it enabled in your phone's settings, copies the app's database and settings to your Google account. That copy includes the text the app recognised in every document that has a file - receipts as soon as you capture them, the rest a little afterwards, in the background. It does not include the receipt, warranty or manual files themselves, nor the thumbnails, nor imports in progress: those are excluded. You control Auto Backup in Android's settings, not in the app.</li>
-<li>(d) What you send yourself: a backup you export goes to the place you choose (and can be encrypted with a passphrase only you know); you can also set a schedule once, after which the app's background job writes the archive into the folder you picked, and the app does not read that folder otherwise; the passphrase of a scheduled backup is kept on this phone, locked by the keystore, and nowhere else; a document you open or share goes to the app you pick. A claim you send goes as one e-mail, with the documents you ticked, to the mail app you choose; the app sends nothing itself and does not know whether the message was sent. The beta report you copy from Settings holds counts and timings; the brand, model and address (without anything after a question mark) of each manual you attached yourself; the manufacturers and models the app found no manual for; and the links you reported as not working, each with its manufacturer and model. It goes where you paste it. The app sends nothing on its own.</li>
+<li>(b) Manual links, web searches and the ManuSafe manuals page open in your browser. The manufacturer, the model you typed or scanned, and your IP address go to that website, search engine or page, as with any web page you open. The app does not control what they do with it. When you tap, these pages also open in your browser: the manufacturer's support and search pages (the model you typed or scanned is part of the address), the manufacturer's own find-your-manual page (only its address; the app first copies the model to your clipboard so you can paste it there), the ManuSafe manuals page (the manufacturer, the model and the app's language are part of the address), the ManuSafe video-guide pages (only the guide's own address, no item data), the ManuSafe Plus terms page and this policy (no data at all), and Google Play's subscription page (the address names the product and the app, nothing of yours). Nothing is fetched without a tap. The same holds for manufacturers' warranty-registration pages (some are hosted by a retailer or a campaign site), which open in your browser only when you tap a registration row on an item's page: then only the page's address and your IP address go to that site, no item data.</li>
+<li>(c) Android's own backup (Auto Backup), if you have it enabled in your phone's settings, copies the app's database and settings (among them whether Plus is active) to your Google account. That copy includes the text the app recognised in every document that has a file - receipts as soon as you capture them, the rest a little afterwards, in the background. It does not include the receipt, warranty or manual files themselves, nor the thumbnails, nor imports in progress, nor the app's other working files, such as those of a restore and of a scheduled backup: those are excluded. You control Auto Backup in Android's settings, not in the app.</li>
+<li>(d) What you send yourself: a backup you export goes to the place you choose (and can be encrypted with a passphrase only you know); you can also set a schedule once, after which the app's background job writes the archive into the folder you picked; besides that, the app only lists that folder's files to show and keep its own archives, deletes its own older archives beyond the number you keep, and reads an archive from it only when you restore; the passphrase of a scheduled backup is kept on this phone, locked by the keystore, and nowhere else; a document you open or share goes to the app you pick, as does a manual's link you share as text. The vehicle hand-over file holds the vehicle with its plate and VIN, its dates except insurance, the service events and their costs only if you tick them, and the documents you tick that belong to the vehicle alone; it does not hold the owner, the location, the item's own notes, purchases or people; the service events you tick travel with their titles and notes, and the vehicle's dates with their notes; the vehicle travels with its serial number and product code if it has them, with how you came by it and with the date of first purchase and the date you got it if you entered them, and the documents you tick travel with the text the app recognised in them. It is always encrypted with a passphrase you set and the app does not keep, and it goes to the app you pick. Text you copy in the app (an identifier, a model, selected text) goes to the phone's clipboard, from where the app you paste into reads it. When you tap Call or Write an e-mail on a phone number or an e-mail address the app found in a document, only that number goes to the phone app, or only that address to the mail app you choose; the app places no call and sends no message. A claim you send goes as one e-mail, with the documents you ticked, to the mail app you choose; the app sends nothing itself and does not know whether the message was sent. That e-mail holds the item's name, manufacturer, model, serial number, purchase date, total, the receipt's JIR, the day you noticed the defect, your description of the defect, the guarantee periods and who gives each guarantee, the names of the attached documents and the documents themselves that you ticked. The broken-link report is an e-mail in your own mail app to manusafe.app@gmail.com with the manufacturer, the model and the link; it is sent only if you send it, and the developer then sees that message and the address you sent it from, and uses them only to correct the link. The beta report you copy from Settings holds counts and timings; the app's version, the Android version, the language and the days since install; the brand, model and address (without anything after a question mark) of each manual you attached yourself; the manufacturers and models the app found no manual for; and the links you reported as not working, each with its manufacturer and model. It goes where you paste it. The app sends nothing on its own.</li>
 </ul>
+
+<h2>ManuSafe Plus</h2>
+
+<p>The purchase and the payment are made in Google Play, under Google's terms and privacy policy; the app never sees a card, a name or an e-mail address. The app passes Google Play the product it sells and confirms the purchase with the token Google Play gives it; it sets no account or profile identifier. On the phone, in its settings, it keeps only whether Plus is active. The trader is I4M, a sole trader (obrt), owner Matej Matković; terms: <a href="https://matkomx.github.io/Household_Vault/terms/">https://matkomx.github.io/Household_Vault/terms/</a>.</p>
 
 <h2>Google Play services and ML Kit</h2>
 
@@ -153,19 +177,21 @@ hr { margin: 3rem 0 0; border: 0; border-top: 1px solid #d8d8d2; }
 
 <h2>Permissions</h2>
 
-<p>Notifications (for the reminders you set up); biometrics, for the optional app lock (the app never sees your fingerprint or face, only whether the phone confirmed you); two technical permissions Android's WorkManager needs to run the daily reminder check and reschedule it after a restart. No camera, no storage, no location, no contacts, no internet permission. The document scanner and the scan of the QR code on a product use the camera through Google Play services' own screens and permission.</p>
+<p>Notifications (for the reminders you set up); biometrics, for the optional app lock (the app never sees your fingerprint or face, only whether the phone confirmed you); two technical permissions Android's WorkManager needs to run the app's background jobs (the daily reminder check, the scheduled backup, the reading of new documents' text) and reschedule them after a restart; and Google Play's billing permission (com.android.vending.BILLING), which lets the Play Store app on the phone carry the purchase. No camera, no storage, no location, no contacts, no internet permission. The document scanner and the scan of the QR code on a product use the camera through Google Play services' own screens and permission.</p>
 
 <h2>Device identifiers</h2>
 
-<p>The only identifier the app reads is the phone's model name, written into your own backup file so a restore can show where it came from. No advertising ID, no serial number, no Android ID.</p>
+<p>The only identifier the app reads is the phone's model name, written into your own backup file so a restore can show where it came from. The beta report you copy also holds the Android version and the number of days since the app was installed. No advertising ID, no serial number, no Android ID.</p>
 
 <h2>Changes</h2>
 
-<p>A future version that adds any network feature (for example purchases through Google Play, or a manual search service) updates this policy before that version is released, and says what changed.</p>
+<p>Version 2.0 (22 November 2026): ManuSafe Plus through Google Play, vehicles and the hand-over file, the broken-link e-mail, the video guides, the registration pages and the Call and Write hand-off.</p>
+
+<p>A future version that adds any network feature (for example a manual search service) updates this policy before that version is released, and says what changed.</p>
 
 <h2>Contact</h2>
 
-<p>For questions about this policy, the Google Play listing and the testers' form: Matej Matković, <a href="mailto:manusafe.app@gmail.com">manusafe.app@gmail.com</a>.</p>
+<p>For questions about this policy, the Google Play listing and the testers' form: Matej Matković (I4M, a sole trader), <a href="mailto:manusafe.app@gmail.com">manusafe.app@gmail.com</a>.</p>
 
 </section>
 
