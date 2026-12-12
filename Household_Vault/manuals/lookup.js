@@ -1,6 +1,7 @@
 // The manual lookup page (Q-074b): reads the newest published catalogue and answers one brand and
 // one model from the page's own address: `?brand=&model=&lang=` (`kind`, `brandId`) and, after it,
-// the user's `#country=XX`, which the browser does not send to the page's host.
+// the user's `#country=XX`, which the browser does not send to the page's host. Without it the country
+// comes from the browser's time zone and languages, read in the browser and sent nowhere.
 //
 // A pure core and a thin shell. The core is the exported functions below `main`'s line: no
 // `document`, no `fetch`; it ports the app's rules in core:domain (`CatalogueKey`, `CatalogueData`,
@@ -19,6 +20,8 @@ const KINDS = ["MANUAL", "SUPPORT_PAGE"];
 // A brand's `videoChannels` and a row's `videos` (catalogue/README.md) are not links: the page reads
 // only `links`, so both lists are tolerated and shown nowhere (the app draws them).
 const WEB_SEARCH = "https://www.google.com/search?q=";
+// The select's "another country" and its `#country=`: ISO 3166's "unknown", which no page is marked for.
+const OTHER_COUNTRY = "ZZ";
 
 // Kotlin's `Char.isWhitespace` on the JVM: `Character.isWhitespace || Character.isSpaceChar`, which
 // is every Zs, Zl and Zp character plus the ASCII controls 9 to 13 and 28 to 31. JavaScript's own
@@ -160,6 +163,63 @@ export function addressOptions(params) {
 export function fragmentCountry(hash) {
   const code = ktTrim(new URLSearchParams(hash.replace(/^#/, "")).get("country") ?? "").toUpperCase();
   return /^[A-Z]{2}$/.test(code) ? code : null;
+}
+
+/** The region of the first language tag that carries one, two letters; `null` for none. */
+function languageRegion(languages) {
+  for (const tag of languages ?? []) {
+    try {
+      const { region } = new Intl.Locale(tag);
+      if (/^[A-Z]{2}$/.test(region ?? "")) return region;
+    } catch {
+      // Not a language tag: the next one.
+    }
+  }
+  return null;
+}
+
+/** Whether the browser runs on Windows: the platform hint where there is one, else the user agent. */
+export function isWindows(browser) {
+  return (browser.userAgentData?.platform ?? browser.userAgent ?? "").includes("Windows");
+}
+
+/** A zone's wall clock on 15 January and 15 July of this year; `null` for a zone `Intl` does not know. */
+function zoneClock(timeZone) {
+  try {
+    const format = new Intl.DateTimeFormat("en-US", { timeZone, dateStyle: "short", timeStyle: "short" });
+    const year = new Date().getFullYear();
+    return [0, 6].map((month) => format.format(Date.UTC(year, month, 15, 12))).join(" ");
+  } catch {
+    return null;
+  }
+}
+
+/** Whether a zone of [country] in [table] keeps the clock of [timeZone]. */
+function sharesClock(timeZone, country, table) {
+  const own = zoneClock(timeZone);
+  return Object.entries(table.zones).some(([zone, [of]]) => of === country && zoneClock(zone) === own);
+}
+
+/**
+ * The visitor's country without one in the address: the time zone's by `zones.json` ([table]); without a
+ * zone in the table, the first language region; `null` for neither. On Windows the zone comes from the
+ * system's zone id and region, and a region outside the zone's group gets the group's default zone: so
+ * for a default zone a differing language region wins when it is of that group or has a zone with the
+ * same clock. Any other zone, and any zone off Windows, says the country.
+ */
+export function visitorCountry(timeZone, languages, table, windows) {
+  const region = languageRegion(languages);
+  const row = table?.zones && Object.hasOwn(table.zones, timeZone ?? "") ? table.zones[timeZone] : null;
+  if (!row) return region;
+  const [country, group] = row;
+  if (!windows || !table.defaults.includes(timeZone)) return country;
+  return table.groups[group]?.includes(region) || sharesClock(timeZone, region, table) ? region : country;
+}
+
+/** Every country that a page of [brand] is marked for, sorted. */
+export function brandCountries(brand) {
+  const pages = ["supportPage", "searchPage", "finderPage"].flatMap((kind) => [brand?.[kind], ...(brand?.[`${kind}s`] ?? [])]);
+  return [...new Set(pages.map((page) => (page?.country ?? "").toUpperCase()).filter((country) => country !== ""))].sort();
 }
 
 /** An address of the page itself: the country goes after the `#`, never into the query. */
@@ -342,13 +402,13 @@ export function foundFiles(orderedRowLinks, preferredLanguage) {
   return [...files.filter(carries), ...others];
 }
 
-/** `ManualSearch.query`: `"<manufacturer model>" upute OR manual`, `null` when both are blank. */
-export function webSearchQuery(manufacturer, model) {
+/** `ManualSearch.query`: `"<manufacturer model>"` and the language's words, `null` when both are blank. */
+export function webSearchQuery(manufacturer, model, words = TEXT.en.webSearchWords) {
   const subject = [manufacturer, model]
     .map((part) => (part == null ? "" : ktTrim(part)))
     .filter((part) => part !== "")
     .join(" ");
-  return subject === "" ? null : `"${subject}" upute OR manual`;
+  return subject === "" ? null : `"${subject}" ${words}`;
 }
 
 export function webSearchUrl(query) {
@@ -395,14 +455,17 @@ export function displayHost(url) {
  * `null` when the brand has none; it is asked only for a model with a non-empty key, as
  * `BundledManualCatalogue.rowOf` is. `options.kind` is the item's vehicle kind,
  * `options.brandId` a brand the reader picked, which is the brand without a look-up by name, and
- * `options.country` the user's country, which chooses the brand page.
+ * `options.country` the user's country, which chooses the brand page; without one, `options.loadCountry`
+ * is asked, only for a brand with country pages. A brand not in `catalogue.modelFiles` has no file to
+ * ask for; a catalogue without that list asks.
  */
 export async function lookup(catalogue, loadBrandFile, manufacturer, model, language, loadKeys = null, options = {}) {
-  const searchQuery = webSearchQuery(manufacturer, model);
+  const searchQuery = webSearchQuery(manufacturer, model, TEXT[language]?.webSearchWords);
   const index = brandIndex(catalogue.brands);
   const files = new Map();
+  const listed = Array.isArray(catalogue.modelFiles) ? catalogue.modelFiles : null;
   const brandFileOf = async (id) => {
-    if (modelKey(model) === "") return null;
+    if (modelKey(model) === "" || (listed && !listed.includes(id))) return null;
     if (!files.has(id)) files.set(id, await loadBrandFile(id));
     return files.get(id);
   };
@@ -442,23 +505,28 @@ export async function lookup(catalogue, loadBrandFile, manufacturer, model, lang
       });
     }
   }
-  if (!brand) return { brandId: null, brandName: null, rowModel: null, files: [], brandPage: null, searchQuery, fromModel, brands };
+  if (!brand) {
+    return { brandId: null, brandName: null, rowModel: null, files: [], brandPage: null, searchQuery, fromModel, brands, country: null };
+  }
   const row = await rowFor(brand.id);
+  const country =
+    options.country ?? (options.loadCountry && brandCountries(brand).length > 0 ? await options.loadCountry() : null);
   return {
     brandId: brand.id,
     brandName: brand.names?.[0] ?? brand.id,
     rowModel: row?.model ?? null,
     files: foundFiles(orderedLinks(row?.links ?? [], language), language),
-    brandPage: brandPage(brand, model, options.country),
+    brandPage: brandPage(brand, model, country),
     searchQuery,
     fromModel,
     brands,
+    country,
   };
 }
 
 // ---- The shell: the address, the page's own data files, the drawing. ----
 
-const TEXT = {
+export const TEXT = {
   en: {
     title: "Find a manual",
     intro: "Type the manufacturer and the model as printed on the device.",
@@ -471,6 +539,10 @@ const TEXT = {
     defaultTitle: "Manual",
     keep: "Share it to ManuSafe from your browser, or copy its address and use Paste a link in the app.",
     support: (brand) => `Open ${brand} support page`,
+    tryPage: (brand, model) => `Try ${possessive(brand)} page for “${model}”`,
+    makerSite: (brand) => `${possessive(brand)} site`,
+    makerPageFor: "Maker's page for:",
+    otherCountry: "Another country",
     search: (brand, model) => `Search ${brand} for “${model}”`,
     finder: (brand) => `Open ${brand} manuals page`,
     notFound: "Not found yet",
@@ -480,7 +552,8 @@ const TEXT = {
     vehicles: "Vehicles",
     unknownBrand: "We don't know this brand yet",
     webSearch: "Search the web for the manual",
-    webSearchNote: "Opens Google with the manufacturer and the model.",
+    webSearchWords: "upute OR manual",
+    webSearchNote: "Searches the web for the manual, in English and Croatian",
     askManual: "Ask for this manual",
     linkBroken: "This link doesn't work",
     requestNote: "Opens a form at Tally with the brand, the model and the reason filled in.",
@@ -488,7 +561,7 @@ const TEXT = {
     needsUpdate: "This page needs an update.",
     catalogue: (date, brands, models, links) => `Catalogue of ${date}: ${brands} brands, ${models} models, ${links} links.`,
     privacyLine:
-      "This page reads the brand, the model, the language and your country from its address; the country is read in your browser and is not sent to the page's host. It is hosted by GitHub, which sees your IP address as any website does.",
+      "This page reads the brand, the model and the language from its address. Your country comes from the link, or from your device's time zone and browser language, read in your browser and sent nowhere. It is hosted by GitHub, which sees your IP address as any website does.",
     privacy: "Privacy policy",
   },
   hr: {
@@ -503,6 +576,10 @@ const TEXT = {
     defaultTitle: "Upute",
     keep: "Podijelite ih iz preglednika u ManuSafe ili kopirajte njihovu adresu i u aplikaciji odaberite Zalijepi poveznicu.",
     support: (brand) => `Otvori stranicu podrške proizvođača ${brand}`,
+    tryPage: (brand, model) => `Isprobaj stranicu proizvođača ${brand} za „${model}“`,
+    makerSite: (brand) => `Web-stranica proizvođača ${brand}`,
+    makerPageFor: "Stranica proizvođača za:",
+    otherCountry: "Druga država",
     search: (brand, model) => `Pretraži „${model}“ na web-stranici ${brand}`,
     finder: (brand) => `Otvori stranicu s uputama proizvođača ${brand}`,
     notFound: "Još nije pronađeno",
@@ -512,7 +589,8 @@ const TEXT = {
     vehicles: "Vozila",
     unknownBrand: "Ovu marku još ne poznajemo",
     webSearch: "Potraži upute na webu",
-    webSearchNote: "Otvara Google s proizvođačem i modelom.",
+    webSearchWords: "upute OR manual",
+    webSearchNote: "Pretražuje web za upute, na engleskom i hrvatskom",
     askManual: "Zatraži ove upute",
     linkBroken: "Ova poveznica ne radi",
     requestNote: "Otvara obrazac usluge Tally s već upisanim proizvođačem, modelom i razlogom.",
@@ -521,10 +599,12 @@ const TEXT = {
     catalogue: (date, brands, models, links) =>
       `Katalog: ${date} · marke: ${brands} · modeli: ${models} · poveznice: ${links}.`,
     privacyLine:
-      "Ova stranica iz svoje adrese čita proizvođača, model, jezik i vašu državu; državu čita vaš preglednik i ne šalje je poslužitelju stranice. Hostira je GitHub, koji vidi vašu IP adresu kao i svaka web-stranica.",
+      "Ova stranica iz svoje adrese čita proizvođača, model i jezik. Vašu državu uzima iz poveznice ili iz vremenske zone uređaja i jezika preglednika; čita ih vaš preglednik i nikamo ih ne šalje. Hostira je GitHub, koji vidi vašu IP adresu kao i svaka web-stranica.",
     privacy: "Pravila privatnosti",
   },
 };
+
+const possessive = (name) => (name.endsWith("s") ? `${name}'` : `${name}'s`);
 
 /** An element with text set as text, never as markup. */
 function element(tag, className, text) {
@@ -611,8 +691,60 @@ export function drawBrandChoices(content, t, model, langParam, brands, kind, cou
   content.append(list);
 }
 
-function drawAnswer(content, t, lang, brand, model, answer, langParam, { kind, country }) {
-  const names = languageNamer(lang);
+/** The maker's own site, beside a try link: its finder page, else its search page, else the tried origin. */
+function makerSite(brandEntry, model, country, tried) {
+  const only = (kind) => brandPage({ [kind]: brandEntry[kind], [`${kind}s`]: brandEntry[`${kind}s`] }, model, country)?.url;
+  const origin = webAddress(tried)?.origin;
+  return only("finderPage") ?? only("searchPage") ?? (origin ? `${origin}/` : null);
+}
+
+/**
+ * The brand's page links, under the country line and select for a brand with country pages. A choice
+ * goes into the address's `#country=` without a reload; "another country" is `ZZ`, no brand's mark. A
+ * model without a row gets its by-model link as a try, with the maker's site beside it.
+ */
+export function drawMakerPage(content, t, lang, brandEntry, answer, model) {
+  if (!brandEntry) return;
+  const links = element("div");
+  const draw = (country) => {
+    links.replaceChildren();
+    const page = brandPage(brandEntry, model, country);
+    if (!page) return;
+    const name = answer.brandName;
+    const typed = ktTrim(model);
+    const tried = page.kind === "support" && !answer.rowModel;
+    let text = t.finder(name);
+    if (tried) text = t.tryPage(name, typed);
+    else if (page.kind === "support") text = t.support(name);
+    else if (page.kind === "search") text = t.search(name, typed);
+    append(links, link(page.url, text, "action", false));
+    const home = tried ? makerSite(brandEntry, model, country, page.url) : null;
+    if (home) append(links, link(home, t.makerSite(name), "action quiet", false));
+  };
+  const countries = brandCountries(brandEntry);
+  if (countries.length > 0) {
+    const names = displayNamer(lang, "region");
+    const label = element("label", "country", `${t.makerPageFor} `);
+    const select = element("select");
+    for (const code of [...countries, OTHER_COUNTRY]) {
+      const option = element("option", null, code === OTHER_COUNTRY ? t.otherCountry : names(code));
+      option.value = code;
+      select.append(option);
+    }
+    select.value = countries.includes(answer.country) ? answer.country : OTHER_COUNTRY;
+    select.addEventListener("change", () => {
+      window.history.replaceState(null, "", `${window.location.search}#country=${select.value}`);
+      draw(select.value);
+    });
+    label.append(select);
+    content.append(label);
+  }
+  draw(answer.country);
+  content.append(links);
+}
+
+function drawAnswer(content, t, lang, brand, model, answer, langParam, { kind, country }, brandEntry) {
+  const names = displayNamer(lang, "language");
   if (answer.fromModel) append(content, element("p", "meta", t.fromModel(answer.brandName)));
   if (answer.brands.length >= 1) drawBrandChoices(content, t, model, langParam, answer.brands, kind, country);
   if (answer.files.length > 0) {
@@ -631,12 +763,7 @@ function drawAnswer(content, t, lang, brand, model, answer, langParam, { kind, c
     }
     append(content, list, element("p", "note", t.keep));
   }
-  const page = answer.brandPage;
-  if (page) {
-    const text =
-      page.kind === "support" ? t.support(answer.brandName) : page.kind === "search" ? t.search(answer.brandName, ktTrim(model)) : t.finder(answer.brandName);
-    append(content, link(page.url, text, "action", false));
-  }
+  drawMakerPage(content, t, lang, brandEntry, answer, model);
   if (answer.files.length === 0 && answer.brands.length === 0) {
     append(content, element("p", "status", answer.brandId || isBlank(brand) ? t.notFound : t.unknownBrand));
   }
@@ -648,10 +775,10 @@ function drawAnswer(content, t, lang, brand, model, answer, langParam, { kind, c
   if (REQUEST_FORM && (missing || answer.files.length > 0)) append(content, element("p", "meta", t.requestNote));
 }
 
-function languageNamer(lang) {
+function displayNamer(lang, type) {
   let names = null;
   try {
-    names = new Intl.DisplayNames([lang], { type: "language" });
+    names = new Intl.DisplayNames([lang], { type });
   } catch {
     names = null;
   }
@@ -711,6 +838,10 @@ async function main() {
       status.textContent = t.needsUpdate;
     } else {
       let keys = null;
+      const loadCountry = async () => {
+        const table = await fetchJson("zones.json").catch(() => null);
+        return visitorCountry(Intl.DateTimeFormat().resolvedOptions().timeZone, navigator.languages, table, isWindows(navigator));
+      };
       const answer = await lookup(
         catalogue,
         (id) => fetchJson(`data/models/${encodeURIComponent(id)}.json`),
@@ -718,10 +849,11 @@ async function main() {
         model,
         lang,
         async () => (keys ??= (await fetchJson("data/keys.json")) ?? {}),
-        options,
+        { ...options, loadCountry },
       );
       status.remove();
-      drawAnswer(content, t, lang, brand, model, answer, langParam, options);
+      const brandEntry = (catalogue.brands ?? []).find((candidate) => candidate.id === answer.brandId);
+      drawAnswer(content, t, lang, brand, model, answer, langParam, options, brandEntry);
     }
   } catch {
     status.textContent = t.loadFailed;
